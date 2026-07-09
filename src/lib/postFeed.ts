@@ -1,5 +1,6 @@
 import { Post } from "@/lib/models/Post";
 import { Like } from "@/lib/models/Like";
+import { Comment } from "@/lib/models/Comment";
 
 export type EmbeddedPostDTO = {
   id: string;
@@ -14,6 +15,7 @@ export type EmbeddedPostDTO = {
 export type PostDTO = EmbeddedPostDTO & {
   likeCount: number;
   isLiked: boolean;
+  commentCount: number;
   isReshare: boolean;
   originalPost: EmbeddedPostDTO | null;
 };
@@ -62,12 +64,14 @@ export async function loadPostsWithMeta(
   }
 
   const postIds = (postDocs as any[]).map((p) => p._id);
-  const [likeCounts, myLikes] = await Promise.all([
+  const [likeCounts, myLikes, commentCounts] = await Promise.all([
     Like.aggregate([{ $match: { post: { $in: postIds } } }, { $group: { _id: "$post", count: { $sum: 1 } } }]),
     Like.find({ post: { $in: postIds }, user: viewerId }).select("post").lean(),
+    Comment.aggregate([{ $match: { post: { $in: postIds } } }, { $group: { _id: "$post", count: { $sum: 1 } } }]),
   ]);
   const likeCountMap = new Map(likeCounts.map((l: any) => [l._id.toString(), l.count as number]));
   const likedSet = new Set((myLikes as any[]).map((l) => l.post.toString()));
+  const commentCountMap = new Map(commentCounts.map((c: any) => [c._id.toString(), c.count as number]));
 
   return (postDocs as any[]).map((p) => {
     const isReshare = Boolean(p.originalPost);
@@ -77,6 +81,7 @@ export async function loadPostsWithMeta(
       ...toEmbedded(p),
       likeCount: likeCountMap.get(p._id.toString()) ?? 0,
       isLiked: likedSet.has(p._id.toString()),
+      commentCount: commentCountMap.get(p._id.toString()) ?? 0,
       isReshare,
       originalPost: original ? toEmbedded(original) : null,
     };

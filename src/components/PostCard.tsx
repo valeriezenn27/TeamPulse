@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/Card";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
+import { CommentSection } from "@/components/CommentSection";
 import { formatDate } from "@/lib/utils";
 import type { EmbeddedPostDTO, PostDTO } from "@/lib/postFeed";
 
@@ -217,6 +218,10 @@ export function PostCard({ post, currentUserId }: { post: PostItem; currentUserI
         <Button variant="ghost" onClick={handleShare}>
           {copied ? "Link copied!" : "Share"}
         </Button>
+      </div>
+
+      <div className="border-t border-slate-100 pt-2">
+        <CommentSection postId={post.id} commentCount={post.commentCount} currentUserId={currentUserId} />
       </div>
     </Card>
   );

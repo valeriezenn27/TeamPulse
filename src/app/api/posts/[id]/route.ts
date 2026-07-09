@@ -7,6 +7,7 @@ import { authOptions } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/db";
 import { Post } from "@/lib/models/Post";
 import { Like } from "@/lib/models/Like";
+import { Comment } from "@/lib/models/Comment";
 
 export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
   const session = await getServerSession(authOptions);
@@ -38,7 +39,11 @@ export async function DELETE(_req: Request, { params }: { params: { id: string }
     }
   }
 
-  await Promise.all([post.deleteOne(), Like.deleteMany({ post: post._id })]);
+  await Promise.all([
+    post.deleteOne(),
+    Like.deleteMany({ post: post._id }),
+    Comment.deleteMany({ post: post._id }),
+  ]);
 
   // Note: any reshares of this post are kept — they'll render an "original
   // post is no longer available" placeholder instead of cascading deletes.

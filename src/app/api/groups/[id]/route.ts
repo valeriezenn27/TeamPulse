@@ -8,6 +8,7 @@ import { connectToDatabase } from "@/lib/db";
 import { Group } from "@/lib/models/Group";
 import { Post } from "@/lib/models/Post";
 import { Like } from "@/lib/models/Like";
+import { Comment } from "@/lib/models/Comment";
 
 export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
   const session = await getServerSession(authOptions);
@@ -35,6 +36,7 @@ export async function DELETE(_req: Request, { params }: { params: { id: string }
 
   await Promise.all([
     Like.deleteMany({ post: { $in: postIds } }),
+    Comment.deleteMany({ post: { $in: postIds } }),
     Post.deleteMany({ group: params.id }),
     group.deleteOne(),
   ]);
