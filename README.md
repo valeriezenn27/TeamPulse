@@ -54,6 +54,12 @@ npm run dev
 Open http://localhost:3000 — you'll be redirected to `/login`. Log in with one of
 the seeded accounts above, or click "Register" to create your own.
 
+## Comments
+- Comment on any post you can see (respects the same private-group visibility
+  as the post itself)
+- Delete your own comments
+- Comment count shown on every post; comments load on demand when expanded
+
 ## What's in Phase 4
 - Create a group (`/groups`), public or private; you become its owner
 - Join / leave any group instantly; owners delete instead of leaving
@@ -85,7 +91,7 @@ the seeded accounts above, or click "Register" to create your own.
 - Feedback given page — delete feedback you sent (`/feedback/given`)
 
 ## Not yet built (future phases — see PLAN.md)
-AWS SSO login, comments, notifications, and admin/moderation tools.
+AWS SSO login, notifications, and admin/moderation tools.
 
 ## Notes on auth
 Phase 1 uses local email/password auth so the app is fully testable without an

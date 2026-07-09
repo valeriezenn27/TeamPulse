@@ -73,6 +73,19 @@ _id, post→posts, user→users, createdAt — unique index on (post, user)
 ### `follows` (Phase 3 — built)
 _id, follower→users, following→users, createdAt — unique index on (follower, following)
 
+### `comments` (built)
+| field | type | notes |
+|---|---|---|
+| _id | ObjectId | |
+| post | ObjectId → posts | |
+| author | ObjectId → users | |
+| content | string | required, max 2000 chars |
+| createdAt / updatedAt | Date | |
+
+Comments follow the same private-group access rule as post permalinks (only
+group members may read/write comments on a private group's posts), and are
+cascade-deleted when their post or the post's group is deleted.
+
 ### `groups` (Phase 4 — built)
 | field | type | notes |
 |---|---|---|
@@ -113,7 +126,7 @@ they gave) — not one of the 12 required items, but complements #8 without
 touching posts/likes/follow/groups.
 
 ## Explicitly out of scope for Phase 1
-AWS SSO, posts/feed, likes, comments, follow/unfollow, share/reshare, groups.
+AWS SSO, posts/feed, likes, follow/unfollow, share/reshare, groups.
 These follow in Phases 2–5 per the roadmap above.
 
 ## Phase 2 scope (built)
@@ -127,7 +140,7 @@ These follow in Phases 2–5 per the roadmap above.
 - Delete your own post (hard delete; best-effort cleanup of its uploaded image file)
 
 ## Explicitly out of scope for Phase 2
-Likes, comments, share/reshare, follow/unfollow, personalized/filtered feed,
+Likes, share/reshare, follow/unfollow, personalized/filtered feed,
 groups. These follow in Phases 3–4.
 
 ## Phase 3 scope (built)
@@ -143,7 +156,7 @@ groups. These follow in Phases 3–4.
   Following tab shows posts from people you follow plus your own posts
 
 ## Explicitly out of scope for Phase 3
-Comments, groups, notifications. These follow in Phase 4+.
+Groups, notifications. These follow in Phase 4+.
 
 ## Phase 4 scope (built)
 - Create a group (name, description, public or private) — creator becomes owner
@@ -164,5 +177,10 @@ Comments, groups, notifications. These follow in Phase 4+.
   permalink do) — a non-member who somehow has a post ID could still like it.
 - No invite/request-to-join flow for private groups — anyone can self-join.
 
+## Comments (built)
+- Comment on any post the viewer can see (respects private-group visibility)
+- Delete your own comments
+- Comment count surfaced wherever posts render; comment list loads on demand
+
 ## Explicitly out of scope for Phase 4
-Comments, notifications, admin/moderation tools, AWS SSO. These follow in Phase 5.
+Notifications, admin/moderation tools, AWS SSO. These follow in Phase 5.
