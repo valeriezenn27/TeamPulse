@@ -21,6 +21,7 @@
 *.pem
 npm-debug.log*
 next-env.d.ts
+*.tsbuildinfo
 
 # Claude Code local settings (machine-specific, not shared)
 .claude/settings.local.json
